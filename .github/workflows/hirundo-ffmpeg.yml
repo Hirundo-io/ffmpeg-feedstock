@@ -1,0 +1,85 @@
+name: FFmpeg 9.1.0 security rebuild
+on:
+  push:
+    branches: [hirundo-9.1.0-cves]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'Hirundo-io/ffmpeg-feedstock'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: ubuntu-24.04
+            subdir: linux-64
+            pixi: pixi-x86_64-unknown-linux-musl
+            pixi_sha256: c81a16595e9e925fac3b12fe50cedbf415619a421ad2b72c1bba2a6ba6c2454a
+          - image: macos-15
+            subdir: osx-arm64
+            pixi: pixi-aarch64-apple-darwin
+            pixi_sha256: 3b351fe52f3d12147457b6e55e3ab617cf43a5011f92230a4c506f9676caff8f
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install Pixi 0.84.1
+        env:
+          ASSET: ${{ matrix.pixi }}
+          ASSET_SHA256: ${{ matrix.pixi_sha256 }}
+        run: |
+          curl -fsSL -o pixi.tar.gz "https://github.com/prefix-dev/pixi/releases/download/v0.84.1/$ASSET.tar.gz"
+          echo "$ASSET_SHA256  pixi.tar.gz" | shasum -a 256 -c
+          mkdir -p "$HOME/.local/bin" && tar -xzf pixi.tar.gz -C "$HOME/.local/bin" pixi
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Rebuild, test and compare with the original
+        env:
+          SUBDIR: ${{ matrix.subdir }}
+        run: bash hirundo/build.sh "$SUBDIR"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.subdir }}
+          path: result/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    needs: build
+    if: github.repository == 'Hirundo-io/ffmpeg-feedstock' && github.actor == 'benglewis'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Download both builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir results
+      - name: Install Pixi 0.84.1
+        run: |
+          curl -fsSL -o pixi.tar.gz https://github.com/prefix-dev/pixi/releases/download/v0.84.1/pixi-x86_64-unknown-linux-musl.tar.gz
+          echo "c81a16595e9e925fac3b12fe50cedbf415619a421ad2b72c1bba2a6ba6c2454a  pixi.tar.gz" | shasum -a 256 -c
+          tar -xzf pixi.tar.gz pixi
+      - name: Stage and push a new package branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./pixi exec -s python==3.14.11 -s conda-package-handling -- \
+            python -E -s hirundo/stage.py --results results --out staged
+          cd staged
+          git init -q -b packages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publish FFmpeg 9.1.0 security rebuild from $GITHUB_SHA"
+          git -c 'credential.helper=!gh auth git-credential' push \
+            "https://github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/packages/ffmpeg-9.1.0-hirundo-1
