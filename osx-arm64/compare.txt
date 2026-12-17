@@ -1,0 +1,11 @@
+build gpl_hc5df374_102 -> gpl_hirundo_hc5df374_103; 45 runtime requirements compared
+209 paths compared
+lib/libavcodec.63.24.100.dylib: 490 exported symbols match
+lib/libavdevice.63.5.100.dylib: 62 exported symbols match
+lib/libavfilter.12.8.100.dylib: 335 exported symbols match
+lib/libavformat.63.16.100.dylib: 564 exported symbols match
+lib/libavutil.61.19.100.dylib: 649 exported symbols match
+lib/libswresample.7.6.100.dylib: 23 exported symbols match
+lib/libswscale.10.5.100.dylib: 40 exported symbols match
+2163 exported symbols compared
+runtime requirements, run exports, file list and exports match the original

@@ -1,0 +1,41 @@
+{
+  "archives": [
+    {
+      "archive": "linux-64/ffmpeg-9.1.0-gpl_hirundo_h6aad29e_903.conda",
+      "original_archive": "https://conda.anaconda.org/conda-forge/linux-64/ffmpeg-9.1.0-gpl_h6aad29e_902.conda",
+      "original_sha256": "e1134499b66524a1e039dbd8a92aabc21b2e5d7197eef91613a4bd20d9cbdc2f",
+      "sha256": "bd574dacb20eb08510c92c87389930608d59e5a63b18f3e559472e140277deaf"
+    },
+    {
+      "archive": "osx-arm64/ffmpeg-9.1.0-gpl_hirundo_hc5df374_103.conda",
+      "original_archive": "https://conda.anaconda.org/conda-forge/osx-arm64/ffmpeg-9.1.0-gpl_hc5df374_102.conda",
+      "original_sha256": "c7f9e4c8764e679f6ba6b55780184787f37494bf0843f8d5b829785c057f2359",
+      "sha256": "07e1628a80d5f20a670c9f4ff0d2931c2a7f7f4cafb1681042e4505e84e6c0e8"
+    }
+  ],
+  "build_run": "https://github.com/Hirundo-io/ffmpeg-feedstock/actions/runs/50093883110",
+  "patches": [
+    "01-CVE-2026-151018.patch",
+    "02-CVE-2026-151019.patch",
+    "03-CVE-2026-151021.patch",
+    "04-CVE-2026-151024.patch",
+    "05-CVE-2026-151025.patch",
+    "06-CVE-2026-151027.patch",
+    "07-CVE-2026-151030.patch",
+    "08-CVE-2026-151033.patch",
+    "09-CVE-2026-151034.patch",
+    "10-CVE-2026-151035.patch",
+    "11-CVE-2026-151037.patch",
+    "12-CVE-2026-151038.patch",
+    "13-CVE-2026-151039.patch",
+    "14-CVE-2026-151040.patch",
+    "15-CVE-2026-151041.patch",
+    "16-CVE-2026-151042.patch",
+    "17-CVE-2026-151043.patch",
+    "18-CVE-2026-151044.patch",
+    "19-CVE-2026-151045.patch",
+    "20-CVE-2026-150646.patch",
+    "21-CVE-2026-150646-legacy-scaler.patch"
+  ],
+  "recipe": "https://github.com/Hirundo-io/ffmpeg-feedstock/tree/7c6a33bccced1d3c2c452bb8f107adfee768cdd1/hirundo"
+}
