@@ -6,7 +6,7 @@ keeps its source, patches and compilers, adds the security patches, and replaces
 the configure step, tests and license. `sources.json` names the few host and
 runtime requirements that remain.
 
-    pixi exec -s python==3.14.11 -s conda-package-handling -- \
+    pixi exec -s python==3.14.11 -s conda-package-handling -s pyyaml -- \
         python -E -s hirundo/prepare.py --subdir linux-64 --out build/recipe
 """
 

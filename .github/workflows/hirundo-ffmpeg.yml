@@ -73,7 +73,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ./pixi exec -s python==3.14.11 -s conda-package-handling -- \
+          ./pixi exec -s python==3.14.11 -s conda-package-handling -s pyyaml -- \
             python -E -s hirundo/stage.py --results results --out staged
           cd staged
           git init -q -b packages
