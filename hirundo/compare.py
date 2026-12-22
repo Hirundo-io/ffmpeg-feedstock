@@ -38,11 +38,11 @@ def run(*command: str) -> str:
 
 
 def exported_symbols(library: Path) -> set[str]:
-    if MACOS:
-        output = run("nm", "-gU", "-j", str(library))
-    else:
-        output = run("nm", "-D", "--defined-only", "--format=just-symbols", str(library))
-    return {line.strip().split("@")[0] for line in output.splitlines() if line.strip()}
+    # Undefined symbols have no address, so they have two fields instead of three. Filtering
+    # them here avoids nm options that mean different things on macOS and Linux.
+    output = run("nm", "-g" if MACOS else "-D", str(library))
+    fields = (line.split() for line in output.splitlines())
+    return {f[2].split("@")[0] for f in fields if len(f) == 3 and f[1] in "TDSRBCVW"}
 
 
 def linked_libraries(binary: Path) -> set[str]:
