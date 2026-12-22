@@ -1,0 +1,38 @@
+Python 3.14.11, torch 2.13.0+cpu, torchcodec 0.16.0+cpu
+aac.aac: codec aac, 0.53 s, peak 440 Hz
+aac.aac: codec aac, 0.53 s, peak 440 Hz
+aac.m4a: codec aac, 0.50 s, peak 440 Hz
+aac.m4a: codec aac, 0.50 s, peak 440 Hz
+aac.mka: codec aac, 0.51 s, peak 440 Hz
+aac.mka: codec aac, 0.51 s, peak 440 Hz
+alac.caf: codec alac, 0.50 s, peak 440 Hz
+alac.caf: codec alac, 0.50 s, peak 440 Hz
+alac.m4a: codec alac, 0.50 s, peak 440 Hz
+alac.m4a: codec alac, 0.50 s, peak 440 Hz
+flac.flac: codec flac, 0.50 s, peak 440 Hz
+flac.flac: codec flac, 0.50 s, peak 440 Hz
+mp3.mp3: codec mp3, 0.50 s, peak 440 Hz
+mp3.mp3: codec mp3, 0.50 s, peak 440 Hz
+opus.opus: codec opus, 0.50 s, peak 440 Hz
+opus.opus: codec opus, 0.50 s, peak 440 Hz
+opus.webm: codec opus, 0.50 s, peak 440 Hz
+opus.webm: codec opus, 0.50 s, peak 440 Hz
+pcm_f32le.wav: codec pcm_f32le, 0.50 s, peak 440 Hz
+pcm_f32le.wav: codec pcm_f32le, 0.50 s, peak 440 Hz
+pcm_s16be.aiff: codec pcm_s16be, 0.50 s, peak 440 Hz
+pcm_s16be.aiff: codec pcm_s16be, 0.50 s, peak 440 Hz
+pcm_s16le.wav: codec pcm_s16le, 0.50 s, peak 440 Hz
+pcm_s16le.wav: codec pcm_s16le, 0.50 s, peak 440 Hz
+video.mp4: codec aac, 0.50 s, peak 440 Hz
+video.mp4: codec aac, 0.50 s, peak 440 Hz
+vorbis.ogg: codec vorbis, 0.50 s, peak 441 Hz
+vorbis.ogg: codec vorbis, 0.50 s, peak 441 Hz
+vorbis.webm: codec vorbis, 0.49 s, peak 440 Hz
+vorbis.webm: codec vorbis, 0.49 s, peak 440 Hz
+wmav1.wma: codec wmav1, 0.41 s, peak 439 Hz
+wmav1.wma: codec wmav1, 0.41 s, peak 439 Hz
+wmav2.wma: codec wmav2, 0.41 s, peak 439 Hz
+wmav2.wma: codec wmav2, 0.41 s, peak 439 Hz
+video decoding is refused
+CVE-2026-150646: out-of-range bicubic parameters are refused
+17 files decoded from disk and memory with the packaged FFmpeg

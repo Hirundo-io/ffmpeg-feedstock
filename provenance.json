@@ -1,0 +1,355 @@
+{
+  "advisories": {
+    "CVE-2026-135722": {
+      "compiled": false,
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/0b1c279b62af82e422e3fc21ba6cc2fc3154dc76"
+      ],
+      "source_files": [
+        "libavformat/wavenc.c"
+      ],
+      "status": "fixed in the 9.1 release"
+    },
+    "CVE-2026-135730": {
+      "compiled": false,
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/aeadaca2ab90b78ce9199c45973cace4b619c5d3"
+      ],
+      "source_files": [
+        "libavformat/vpk.c"
+      ],
+      "status": "fixed in the 9.1 release"
+    },
+    "CVE-2026-135733": {
+      "compiled": false,
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/d3f2940e0eac5288c040f5b04e264692b6c61cd4"
+      ],
+      "source_files": [
+        "libavfilter/f_zmq.c"
+      ],
+      "status": "not applicable: the component is not built"
+    },
+    "CVE-2026-141533": {
+      "compiled": true,
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/63162850e598572c9239dabd2884a331cc50bfe0"
+      ],
+      "source_files": [
+        "libavcodec/exif.c"
+      ],
+      "status": "fixed in the 9.1 release"
+    },
+    "CVE-2026-145314": {
+      "compiled": false,
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/f1a000d41f3b5de2c305b5abb6e2718d070fedcc"
+      ],
+      "source_files": [
+        "libavcodec/mpeg12dec.c"
+      ],
+      "status": "fixed in the 9.1 release"
+    },
+    "CVE-2026-150646": {
+      "compiled": true,
+      "patches": [
+        "20-CVE-2026-150646.patch",
+        "21-CVE-2026-150646-legacy-scaler.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/51515b27e49f5e18656eb44e42c7555847824b1f"
+      ],
+      "source_files": [
+        "libswscale/filters.c",
+        "libswscale/utils.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151018": {
+      "compiled": false,
+      "patches": [
+        "01-CVE-2026-151018.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/210ba2af5399d855005403c9c39b7e5dff398e1b"
+      ],
+      "source_files": [
+        "libavfilter/af_tremolo.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151019": {
+      "compiled": false,
+      "patches": [
+        "02-CVE-2026-151019.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/05ce3a9da55f606f00abe9efe8a589513870e4c6"
+      ],
+      "source_files": [
+        "libavfilter/f_drawgraph.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151021": {
+      "compiled": false,
+      "patches": [
+        "03-CVE-2026-151021.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/a577ebf55e5dd468c235695922cfee8cfc52e495"
+      ],
+      "source_files": [
+        "libavfilter/vf_v360.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151024": {
+      "compiled": false,
+      "patches": [
+        "04-CVE-2026-151024.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/881632cc3fbd423662b61a84191d91b147219bf7"
+      ],
+      "source_files": [
+        "libavfilter/af_vibrato.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151025": {
+      "compiled": false,
+      "patches": [
+        "05-CVE-2026-151025.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/de6211144603d4c08c01e0e7d792be6dfa62e93f"
+      ],
+      "source_files": [
+        "libavfilter/vf_stereo3d.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151027": {
+      "compiled": false,
+      "patches": [
+        "06-CVE-2026-151027.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/45d62dcfadfb1b2f80a15215530f3359d36bc64b"
+      ],
+      "source_files": [
+        "libavfilter/vf_drawvg.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151030": {
+      "compiled": false,
+      "patches": [
+        "07-CVE-2026-151030.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/9acd76886c31b7f6c080aec534466ca089c64191"
+      ],
+      "source_files": [
+        "libavfilter/af_headphone.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151033": {
+      "compiled": true,
+      "patches": [
+        "08-CVE-2026-151033.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/24f8e5dc69c12bb0eb8bcf471ff00fbb0c9ac49d"
+      ],
+      "source_files": [
+        "libavfilter/vf_hflip.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151034": {
+      "compiled": false,
+      "patches": [
+        "09-CVE-2026-151034.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/57a107985b6d76092a9aee5ec6585e22844ff7d6"
+      ],
+      "source_files": [
+        "libavfilter/avf_showvolume.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151035": {
+      "compiled": false,
+      "patches": [
+        "10-CVE-2026-151035.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/b417e46f5fe2a93c61ab7dcd52e08af8353b558a"
+      ],
+      "source_files": [
+        "libavfilter/vf_removelogo.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151037": {
+      "compiled": false,
+      "patches": [
+        "11-CVE-2026-151037.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/96d5c3c2758623e1d73bb0231f93109797c5d9ca"
+      ],
+      "source_files": [
+        "libavfilter/vf_smartblur.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151038": {
+      "compiled": false,
+      "patches": [
+        "12-CVE-2026-151038.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/b7703db483449202fe7cfa2327e41af0ef77a339"
+      ],
+      "source_files": [
+        "libavfilter/vf_removegrain.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151039": {
+      "compiled": false,
+      "patches": [
+        "13-CVE-2026-151039.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/b9cdad4deff361ade1bc8fac5a9aa8256734f07f"
+      ],
+      "source_files": [
+        "libavfilter/vf_swapuv.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151040": {
+      "compiled": false,
+      "patches": [
+        "14-CVE-2026-151040.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/139484ae0098d5919be380191beaa75c511c5571"
+      ],
+      "source_files": [
+        "libavfilter/af_headphone.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151041": {
+      "compiled": false,
+      "patches": [
+        "15-CVE-2026-151041.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/70ff007fe1ec7526c099830304f638926af501bc"
+      ],
+      "source_files": [
+        "libavfilter/vf_dctdnoiz.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151042": {
+      "compiled": false,
+      "patches": [
+        "16-CVE-2026-151042.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/8bebb7767c5f3b7d7ff0b80979550a876c7f42b6"
+      ],
+      "source_files": [
+        "libavfilter/vf_dctdnoiz.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151043": {
+      "compiled": false,
+      "patches": [
+        "17-CVE-2026-151043.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/f87a7bf531a9fbd7f62f698fe09c78604ff1faa1"
+      ],
+      "source_files": [
+        "libavfilter/af_vibrato.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151044": {
+      "compiled": false,
+      "patches": [
+        "18-CVE-2026-151044.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/723ffeeaae08b03ccdf247b74741b6a2f4ea3496"
+      ],
+      "source_files": [
+        "libavfilter/vf_histogram.c"
+      ],
+      "status": "fixed by patch"
+    },
+    "CVE-2026-151045": {
+      "compiled": false,
+      "patches": [
+        "19-CVE-2026-151045.patch"
+      ],
+      "references": [
+        "https://github.com/FFmpeg/FFmpeg/commit/887f4aeb04ce588bcd717e85b52f8f905878b12d"
+      ],
+      "source_files": [
+        "libavfilter/src_movie.c"
+      ],
+      "status": "fixed by patch"
+    }
+  },
+  "archives": [
+    {
+      "archive": "linux-64/ffmpeg-9.1.0-lgpl_hirundo_audio_910.conda",
+      "original_archive": "https://conda.anaconda.org/conda-forge/linux-64/ffmpeg-9.1.0-gpl_h6aad29e_902.conda",
+      "original_sha256": "e1134499b66524a1e039dbd8a92aabc21b2e5d7197eef91613a4bd20d9cbdc2f",
+      "sha256": "f91675fa8e1bb29a0a334858daa6c8f601c7d2d7b1af241cc26230550f2860db"
+    },
+    {
+      "archive": "osx-arm64/ffmpeg-9.1.0-lgpl_hirundo_audio_110.conda",
+      "original_archive": "https://conda.anaconda.org/conda-forge/osx-arm64/ffmpeg-9.1.0-gpl_hc5df374_102.conda",
+      "original_sha256": "c7f9e4c8764e679f6ba6b55780184787f37494bf0843f8d5b829785c057f2359",
+      "sha256": "7b4424642f3342787b1c8ceac617329ba94ee0f94089580dffd7fa31df654116"
+    }
+  ],
+  "build_run": "https://github.com/Hirundo-io/ffmpeg-feedstock/actions/runs/51077067173",
+  "patches": [
+    "01-CVE-2026-151018.patch",
+    "02-CVE-2026-151019.patch",
+    "03-CVE-2026-151021.patch",
+    "04-CVE-2026-151024.patch",
+    "05-CVE-2026-151025.patch",
+    "06-CVE-2026-151027.patch",
+    "07-CVE-2026-151030.patch",
+    "08-CVE-2026-151033.patch",
+    "09-CVE-2026-151034.patch",
+    "10-CVE-2026-151035.patch",
+    "11-CVE-2026-151037.patch",
+    "12-CVE-2026-151038.patch",
+    "13-CVE-2026-151039.patch",
+    "14-CVE-2026-151040.patch",
+    "15-CVE-2026-151041.patch",
+    "16-CVE-2026-151042.patch",
+    "17-CVE-2026-151043.patch",
+    "18-CVE-2026-151044.patch",
+    "19-CVE-2026-151045.patch",
+    "20-CVE-2026-150646.patch",
+    "21-CVE-2026-150646-legacy-scaler.patch"
+  ],
+  "recipe": "https://github.com/Hirundo-io/ffmpeg-feedstock/tree/5925fd20a532cb07bf9f16939f286538363d32ac/hirundo"
+}

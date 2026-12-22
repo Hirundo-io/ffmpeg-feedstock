@@ -1,0 +1,14 @@
+build gpl_hc5df374_102 -> lgpl_hirundo_audio_110
+runtime requirements: 45 -> 3: __osx >=11.0, bzip2 >=1.0.8,<2.0a0, libzlib >=1.3.2,<2.0a0
+21 security patches applied
+files: 209 -> 208, removed bin/ffplay
+bin/ffmpeg: links to /usr/lib/libSystem.B.dylib, libz.1.dylib
+bin/ffprobe: links to /usr/lib/libSystem.B.dylib
+lib/libavcodec.63.24.100.dylib: links to /usr/lib/libSystem.B.dylib; 176 of 195 exports kept
+lib/libavdevice.63.5.100.dylib: links to /usr/lib/libSystem.B.dylib; 15 of 15 exports kept
+lib/libavfilter.12.8.100.dylib: links to /usr/lib/libSystem.B.dylib; 68 of 68 exports kept
+lib/libavformat.63.16.100.dylib: links to /usr/lib/libSystem.B.dylib, libbz2.dylib, libz.1.dylib; 156 of 159 exports kept
+lib/libavutil.61.19.100.dylib: links to /usr/lib/libSystem.B.dylib; 639 of 649 exports kept
+lib/libswresample.7.6.100.dylib: links to /usr/lib/libSystem.B.dylib; 23 of 23 exports kept
+lib/libswscale.10.5.100.dylib: links to /usr/lib/libSystem.B.dylib; 40 of 40 exports kept
+requirements, linked libraries, files and exports are as expected
