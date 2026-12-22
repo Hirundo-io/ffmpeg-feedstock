@@ -46,7 +46,8 @@ def main() -> None:
         target = args.out / subdir / archive.name
         target.parent.mkdir()
         shutil.copy2(archive, target)
-        shutil.copy2(args.results / subdir / "compare.txt", args.out / subdir / "compare.txt")
+        for report in ("compare.txt", "decode.txt"):
+            shutil.copy2(args.results / subdir / report, args.out / subdir / report)
         record = index_json(target) | {
             "md5": digest(target, "md5"),
             "sha256": digest(target, "sha256"),
@@ -73,6 +74,7 @@ def main() -> None:
         os.environ["GITHUB_SHA"],
     )
     provenance = {
+        "advisories": json.loads((HERE / "advisories.json").read_text()),
         "archives": archives,
         "build_run": f"{server}/{repository}/actions/runs/{run_id}",
         "patches": sorted(p.name for p in (HERE / "patches").glob("*.patch")),

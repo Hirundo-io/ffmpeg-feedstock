@@ -1,12 +1,14 @@
-"""Check that a rebuilt FFmpeg archive matches the conda-forge original apart from the fixes.
+"""Check the audio-only FFmpeg archive against conda-forge's original.
 
-Runtime requirements, run exports, the file list and every exported symbol of
-the shared libraries must be identical. Exits non-zero on any difference.
+The public API must stay the same: only symbols listed in `REMOVED_SYMBOLS` may go and
+only `REMOVED_FILES` may disappear. Requirements and linked libraries must be exactly the
+ones in `sources.json` and `SYSTEM_LIBRARIES`. Exits non-zero on any other difference.
 """
 
 import argparse
 import json
 import platform
+import re
 import subprocess
 import sys
 import tempfile
@@ -16,28 +18,44 @@ from conda_package_handling import api
 
 from prepare import HERE, fetch
 
-ALLOWED_INDEX_CHANGES = {"build", "build_number", "timestamp"}
+MACOS = platform.system() == "Darwin"
+REMOVED_FILES = {"bin/ffplay"}
+# Helpers for components that are not built: ancillary video data, DCA, FITS, H.264, TAK,
+# MPEG-TS, the ELBG video quantizer, Vulkan and VideoToolbox.
+REMOVED_SYMBOLS = re.compile(
+    r"_?(av_smpte_(291m|436m)_|avpriv_(dca|elbg|fits|h264|tak|mpegts)_|av_vk_|av_map_videotoolbox_|av_vt_)\w+"
+)
+FFMPEG_LIBRARY = re.compile(r"lib(avcodec|avdevice|avfilter|avformat|avutil|swresample|swscale)\.")
+SYSTEM_LIBRARIES = re.compile(
+    r"/usr/lib/libSystem\.B\.dylib|lib(bz2|z)\.1?\.?.*dylib"
+    if MACOS
+    else r"lib(c|m|pthread|dl|gcc_s)\.so\.\d|ld-linux-x86-64\.so\.2|libbz2\.so\.1\.0|libz\.so\.1"
+)
+
+
+def run(*command: str) -> str:
+    return subprocess.run(command, check=True, capture_output=True, text=True).stdout
 
 
 def exported_symbols(library: Path) -> set[str]:
-    if platform.system() == "Darwin":
-        command = ["nm", "-gU", "-j", str(library)]
+    if MACOS:
+        output = run("nm", "-gU", "-j", str(library))
     else:
-        command = ["nm", "-D", "--defined-only", "--format=just-symbols", str(library)]
-    output = subprocess.run(command, check=True, capture_output=True, text=True).stdout
-    return {line.strip() for line in output.splitlines() if line.strip()}
+        output = run("nm", "-D", "--defined-only", "--format=just-symbols", str(library))
+    return {line.strip().split("@")[0] for line in output.splitlines() if line.strip()}
 
 
-def shared_libraries(prefix: Path) -> list[Path]:
+def linked_libraries(binary: Path) -> set[str]:
+    if MACOS:
+        lines = run("otool", "-L", str(binary)).splitlines()[1:]
+        names = {line.split()[0] for line in lines}
+        return {n.removeprefix("@rpath/") for n in names}
+    return set(re.findall(r"\(NEEDED\).*\[(.+)\]", run("readelf", "-d", str(binary))))
+
+
+def files(prefix: Path) -> dict[str, str]:
     paths = json.loads((prefix / "info" / "paths.json").read_text())["paths"]
-    names = [
-        entry["_path"]
-        for entry in paths
-        if entry.get("path_type") != "softlink"
-        and entry["_path"].startswith("lib/")
-        and (".so." in entry["_path"] or entry["_path"].endswith(".dylib"))
-    ]
-    return [prefix / name for name in sorted(names)]
+    return {entry["_path"]: entry.get("path_type", "") for entry in paths}
 
 
 def main() -> None:
@@ -57,38 +75,49 @@ def main() -> None:
 
         before = json.loads((original / "info" / "index.json").read_text())
         after = json.loads((rebuilt / "info" / "index.json").read_text())
-        for key in sorted((before.keys() | after.keys()) - ALLOWED_INDEX_CHANGES):
-            if before.get(key) != after.get(key):
-                failures.append(f"index.json {key}: {before.get(key)!r} != {after.get(key)!r}")
-        if after["build"] != source["build_string"] or after["build_number"] != source["build_number"]:
-            failures.append(f"unexpected build {after['build']} {after['build_number']}")
-        print(f"build {before['build']} -> {after['build']}; {len(after['depends'])} runtime requirements compared")
+        identity = (after["build"], after["build_number"], after["license"], after["version"])
+        if identity != (source["build_string"], source["build_number"], "LGPL-2.1-or-later", before["version"]):
+            failures.append(f"unexpected package {identity}")
+        if sorted(d.split()[0] for d in after["depends"]) != sorted(source["run"]) or after.get("constrains"):
+            failures.append(f"unexpected requirements {after['depends']} {after.get('constrains')}")
+        print(f"build {before['build']} -> {after['build']}")
+        print(f"runtime requirements: {len(before['depends'])} -> {len(after['depends'])}: {', '.join(after['depends'])}")
+        if (original / "info" / "run_exports.json").read_text() != (rebuilt / "info" / "run_exports.json").read_text():
+            failures.append("run_exports.json differs")
 
-        for name in ("run_exports.json",):
-            if (original / "info" / name).read_text() != (rebuilt / "info" / name).read_text():
-                failures.append(f"{name} differs")
+        applied = (rebuilt / "info" / "recipe" / "meta.yaml").read_text()
+        patches = sorted(p.name for p in (HERE / "patches").glob("*.patch"))
+        missing = [p for p in patches if f"patches/hirundo/{p}" not in applied]
+        if missing:
+            failures.append(f"patches not applied: {missing}")
+        print(f"{len(patches)} security patches applied")
 
-        def listed(prefix: Path) -> set[str]:
-            return {e["_path"] for e in json.loads((prefix / "info" / "paths.json").read_text())["paths"]}
+        old_files, new_files = files(original), files(rebuilt)
+        if old_files.keys() ^ new_files.keys() != REMOVED_FILES:
+            failures.append(f"file list differs: {sorted(old_files.keys() ^ new_files.keys())}")
+        print(f"files: {len(old_files)} -> {len(new_files)}, removed {', '.join(sorted(REMOVED_FILES))}")
 
-        if listed(original) != listed(rebuilt):
-            failures.append(f"file list differs: {sorted(listed(original) ^ listed(rebuilt))}")
-        print(f"{len(listed(rebuilt))} paths compared")
-
-        total = 0
-        for library in shared_libraries(original):
-            counterpart = rebuilt / library.relative_to(original)
-            old, new = exported_symbols(library), exported_symbols(counterpart)
-            total += len(new)
-            if old != new:
-                failures.append(f"{library.name}: exports differ {sorted(old ^ new)[:20]}")
-            print(f"{library.relative_to(original)}: {len(new)} exported symbols match")
-        print(f"{total} exported symbols compared")
+        for name, kind in sorted(new_files.items()):
+            library = name.startswith("lib/") and (".so." in name or name.endswith(".dylib"))
+            if kind == "softlink" or not (library or name.startswith("bin/")):
+                continue
+            linked = {n for n in linked_libraries(rebuilt / name) if not FFMPEG_LIBRARY.match(n)}
+            unexpected = {n for n in linked if not SYSTEM_LIBRARIES.fullmatch(n)}
+            if unexpected:
+                failures.append(f"{name} links to {sorted(unexpected)}")
+            summary = f"{name}: links to {', '.join(sorted(linked)) or 'FFmpeg only'}"
+            if library:
+                old, new = exported_symbols(original / name), exported_symbols(rebuilt / name)
+                removed = old - new
+                if new - old or not all(REMOVED_SYMBOLS.fullmatch(s) for s in removed):
+                    failures.append(f"{name}: exports differ {sorted(old ^ new)[:20]}")
+                summary += f"; {len(new)} of {len(old)} exports kept"
+            print(summary)
 
     if failures:
         print("\n".join(failures), file=sys.stderr)
         raise SystemExit(1)
-    print("runtime requirements, run exports, file list and exports match the original")
+    print("requirements, linked libraries, files and exports are as expected")
 
 
 if __name__ == "__main__":

@@ -1,22 +1,28 @@
 #!/bin/bash
-# Checks for the Hirundo security rebuild. conda-build runs this after the recipe's own test commands.
+# Checks that the package decodes audio and nothing else. conda-build runs this after the
+# recipe's own test commands. The decoding tests are in tests/decode_formats.py.
 set -euxo pipefail
 
-# CVE-2026-150646: bicubic B and C outside [0, 1] must be rejected, in range must work.
-ffmpeg -hide_banner -v error -f lavfi -i testsrc2=s=64x64:d=0.2 \
-  -vf scale=160:160:flags=bicubic:param0=0:param1=0.6,format=rgb4 -f null -
-for params in "param0=0:param1=60" "param0=-1:param1=0.5" "param0=3:param1=0"; do
-  if ffmpeg -hide_banner -v error -f lavfi -i testsrc2=s=64x64:d=0.2 \
-      -vf "scale=160:160:flags=bicubic:$params,format=rgb4" -f null - ; then
-    echo "bicubic $params was accepted" >&2
-    exit 1
-  fi
+listed() { ffmpeg -hide_banner "-$1" | sed -n "s/^ *$2 \{1,\}\([a-z0-9_]\{1,\}\).*/\1/p" | sort; }
+
+ffmpeg -hide_banner -L | grep "GNU Lesser General Public"
+ffmpeg -hide_banner -buildconf | grep -- --disable-gpl
+
+# No encoders, video or subtitle decoders, devices or network protocols.
+test -z "$(listed encoders '[AVS][F.][S.][X.][B.][D.]')"
+test -z "$(listed decoders '[VS][F.][S.][X.][B.][D.]')"
+test -z "$(ffmpeg -hide_banner -devices | sed '1,/---/d')"
+test "$(ffmpeg -hide_banner -protocols | grep -c '^  ')" = 4
+
+test "$(listed decoders 'A[F.][S.][X.][B.][D.]' | wc -l)" -eq 31
+for codec in aac alac flac mp3 opus pcm_s16le vorbis wmav1 wmav2; do
+  listed decoders 'A[F.][S.][X.][B.][D.]' | grep -x "$codec"
 done
 
-# Patched audio filters still run, and audio round-trips losslessly.
-ffmpeg -hide_banner -v error -f lavfi -i sine=frequency=440:sample_rate=16000:duration=1 \
-  -af tremolo,vibrato -f null -
-ffmpeg -hide_banner -v error -f lavfi -i sine=frequency=440:sample_rate=16000:duration=1 \
-  -c:a pcm_s16le input.wav
-ffmpeg -hide_banner -v error -i input.wav -c:a flac roundtrip.flac
-test "$(ffmpeg -v error -i input.wav -f md5 -)" = "$(ffmpeg -v error -i roundtrip.flac -f md5 -)"
+# Of the filters with a security patch, only hflip is built: the ffmpeg command requires it.
+# advisories.json relies on this list and on the empty ones above.
+filters="$(ffmpeg -hide_banner -filters | sed -n 's/^ [T.][S.] \([a-z0-9_]\{1,\}\) .*/\1/p' | sort | xargs)"
+test "$filters" = "abuffer abuffersink aformat alphamerge anull aresample atrim buffer buffersink crop format hflip null rotate scale transpose trim vflip"
+test -z "$(ffmpeg -hide_banner -muxers | sed '1,/--/d')"
+demuxers="$(ffmpeg -hide_banner -demuxers | sed '1,/--/d' | awk '{print $2}' | sort | xargs)"
+test "$demuxers" = "aac aiff asf caf flac matroska,webm mov,mp4,m4a,3gp,3g2,mj2 mp3 ogg w64 wav"

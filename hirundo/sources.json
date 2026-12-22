@@ -2,13 +2,17 @@
   "linux-64": {
     "archive": "ffmpeg-9.1.0-gpl_h6aad29e_902.conda",
     "sha256": "e1134499b66524a1e039dbd8a92aabc21b2e5d7197eef91613a4bd20d9cbdc2f",
-    "build_number": 903,
-    "build_string": "gpl_hirundo_h6aad29e_903"
+    "build_number": 910,
+    "build_string": "lgpl_hirundo_audio_910",
+    "host": ["_openmp_mutex", "bzip2", "libgcc", "libgomp", "libzlib", "zlib"],
+    "run": ["__glibc", "bzip2", "libgcc", "libzlib"]
   },
   "osx-arm64": {
     "archive": "ffmpeg-9.1.0-gpl_hc5df374_102.conda",
     "sha256": "c7f9e4c8764e679f6ba6b55780184787f37494bf0843f8d5b829785c057f2359",
-    "build_number": 103,
-    "build_string": "gpl_hirundo_hc5df374_103"
+    "build_number": 110,
+    "build_string": "lgpl_hirundo_audio_110",
+    "host": ["bzip2", "libzlib", "zlib"],
+    "run": ["__osx", "bzip2", "libzlib"]
   }
 }

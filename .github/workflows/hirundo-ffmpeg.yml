@@ -1,7 +1,7 @@
-name: FFmpeg 9.1.0 security rebuild
+name: FFmpeg 9.1.0 audio-only build
 on:
   push:
-    branches: [hirundo-9.1.0-cves]
+    branches: [hirundo-9.1.0-audio]
 
 permissions:
   contents: read
@@ -36,7 +36,7 @@ jobs:
           echo "$ASSET_SHA256  pixi.tar.gz" | shasum -a 256 -c
           mkdir -p "$HOME/.local/bin" && tar -xzf pixi.tar.gz -C "$HOME/.local/bin" pixi
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Rebuild, test and compare with the original
+      - name: Build, test and compare with the original
         env:
           SUBDIR: ${{ matrix.subdir }}
         run: bash hirundo/build.sh "$SUBDIR"
@@ -80,6 +80,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Publish FFmpeg 9.1.0 security rebuild from $GITHUB_SHA"
+          git commit -q -m "Publish audio-only FFmpeg 9.1.0 from $GITHUB_SHA"
           git -c 'credential.helper=!gh auth git-credential' push \
-            "https://github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/packages/ffmpeg-9.1.0-hirundo-1
+            "https://github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/packages/ffmpeg-9.1.0-hirundo-audio-1

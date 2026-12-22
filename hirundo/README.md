@@ -1,32 +1,48 @@
-# FFmpeg 9.1.0 security rebuild
+# FFmpeg 9.1.0 for audio decoding only
 
-This branch rebuilds conda-forge's FFmpeg 9.1.0 GPL packages for Linux x86-64
-(`gpl_h6aad29e_902`, CUDA 13 headers variant) and Apple Silicon (`gpl_hc5df374_102`)
-with upstream security fixes that 9.1 does not contain yet.
+This branch builds a small FFmpeg 9.1.0 for Linux x86-64 and Apple Silicon. It decodes audio
+through the FFmpeg libraries that TorchCodec links to, and nothing else. It keeps the
+security patches of the `hirundo-9.1.0-cves` branch, which rebuilds the full GPL packages.
 
-`prepare.py` downloads the original archive, checks its SHA-256 and copies the
-recipe that conda-build stored in it. That recipe pins every build and host input
-to the exact package used by conda-forge, so the rebuild keeps the original
-runtime requirements. It adds the patches in `patches/`, build 903 (Linux) or 103
-(macOS) with a `gpl_hirundo_` build string, and `run_test.sh`.
-
-`build.sh` runs on a native GitHub runner with conda-build 26.9.1 from
-`tools/pixi.lock`. On macOS it installs the MacOSX 11.0 SDK that the original
-used. `compare.py` then requires identical runtime requirements, run exports,
-file list and exported symbols of every shared library. The workflow pushes a
-new `packages/` branch only after both builds pass.
-
-| Patch | CVE | Upstream change |
+| | Linux | macOS |
 | --- | --- | --- |
-| 01–19 | CVE-2026-151018 to CVE-2026-151045 | One upstream commit each, as cited by its CVE record (libavfilter) |
-| 20 | CVE-2026-150646 | [51515b2](https://github.com/FFmpeg/FFmpeg/commit/51515b27e49f5e18656eb44e42c7555847824b1f) bounds bicubic B and C to [0, 1] in `filters.c` |
-| 21 | CVE-2026-150646 | Applies the same bounds in the legacy `initFilter()` path that the CVE record cites |
+| Build string | `lgpl_hirundo_audio_910` | `lgpl_hirundo_audio_110` |
+| Requirements | bzip2, libzlib, libgcc | bzip2, libzlib |
 
-`tests/swscale_bicubic_params.c` reproduces CVE-2026-150646 against a static
-libswscale. With AddressSanitizer, B=0 and C=60 crash in
-`yuv2rgb_X_c_template()` on unpatched 9.1. With patch 21 the context is refused,
-and in-range values such as the default C=0.6, B=C=1/3 and B=C=1 still scale.
+- **Included:** AAC, ALAC, FLAC, MP2, MP3, Opus, Vorbis, WMA, PCM and two ADPCM decoders, with
+  the AAC, AIFF, ASF, CAF, FLAC, Matroska/WebM, MP4/MOV, MP3, Ogg, W64 and WAV readers.
+- **Not included:** video and subtitle decoders, every encoder and muxer, network protocols,
+  capture and playback devices, and all external libraries except bzip2 and zlib.
+- **License:** LGPL 2.1 or later. GPL components are disabled.
 
-[CVE-2026-141533](https://github.com/FFmpeg/FFmpeg/commit/16d1c045924fc6d42bdca45bc6db22d5ba3ab8f8)
-needs no patch. Its record covers unreleased commits before 9.1, and 9.1 already
-contains the fix as [6316285](https://github.com/FFmpeg/FFmpeg/commit/63162850e598572c9239dabd2884a331cc50bfe0).
+## How it is built
+
+`prepare.py` downloads conda-forge's archive, checks its SHA-256 and copies the recipe that
+conda-build stored in it. The source and compilers stay pinned to what conda-forge used. It
+adds `patches/`, replaces the configure step with `build_audio.sh`, and keeps only the
+requirements named in `sources.json`.
+
+`build.sh` runs on a native GitHub runner with conda-build 26.9.1 from `tools/pixi.lock`. On
+macOS it installs the MacOSX 11.0 SDK that the original used. Three checks must pass:
+
+- `run_test.sh` lists the built components and fails on anything unexpected.
+- `compare.py` compares the archive with conda-forge's: requirements, linked libraries, files
+  and exported symbols.
+- `tests/decode_formats.py` installs the archive with Python 3.14.11 and decodes every file in
+  `tests/audio` through TorchCodec 0.16.0. The files are generated 440 Hz tones.
+
+The workflow pushes a new `packages/` branch only after both builds pass.
+
+## Security advisories
+
+`advisories.json` records, for each of 25 FFmpeg advisories, how it is resolved and whether
+the affected source file is compiled. It is copied into the published `provenance.json`.
+
+| Advisories | Resolution |
+| --- | --- |
+| CVE-2026-151018 to CVE-2026-151045 (19) | Patches 01–19, one upstream commit each. All are in libavfilter. Only `vf_hflip.c` (CVE-2026-151033) is compiled |
+| CVE-2026-150646 | Patches 20 and 21, in libswscale. [51515b2](https://github.com/FFmpeg/FFmpeg/commit/51515b27e49f5e18656eb44e42c7555847824b1f) bounds bicubic B and C, and patch 21 applies the same bounds in the legacy scaler |
+| CVE-2026-135722, CVE-2026-135730, CVE-2026-141533, CVE-2026-145314 | Fixed in the 9.1 release. Only `exif.c` (CVE-2026-141533) is compiled |
+| CVE-2026-135733 | Not applicable: the ZeroMQ filters are not built |
+
+`tests/swscale_bicubic_params.c` reproduces CVE-2026-150646 against a static libswscale.

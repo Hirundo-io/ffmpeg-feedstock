@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild FFmpeg 9.1.0 for one subdir on a native runner. Pixi 0.84.1 must be on PATH.
+# Build audio-only FFmpeg 9.1.0 for one subdir on a native runner. Pixi 0.84.1 must be on PATH.
 # Usage: hirundo/build.sh SUBDIR
 set -euo pipefail
 subdir=$1
@@ -28,3 +28,12 @@ conda-build --no-anaconda-upload --override-channels -c conda-forge \
 mkdir -p result
 cp build/croot/"$subdir"/ffmpeg-9.1.0-*.conda result/
 python -E -s hirundo/compare.py --subdir "$subdir" --cache build/cache result/ffmpeg-9.1.0-*.conda | tee result/compare.txt
+
+# Install the finished archive as a package, with conda-forge supplying everything else, and
+# decode real files through TorchCodec on the Python version that the platform uses.
+conda create --yes --quiet --prefix build/test-env --override-channels \
+  -c "file://$root/build/croot" -c conda-forge \
+  python=3.14.11 pip "ffmpeg=9.1.0=lgpl_hirundo_audio_*"
+build/test-env/bin/python -m pip install --quiet --require-hashes --only-binary :all: \
+  -r "hirundo/tests/requirements/$subdir.txt"
+build/test-env/bin/python -E -s hirundo/tests/decode_formats.py | tee result/decode.txt
